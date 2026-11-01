@@ -423,6 +423,7 @@ const LISTINGS = {
     fetchList(ctx, cfg, "/manga", [["sort_by", "last_chapter_at"]], page),
 };
 
+/** @type {import("../../types/tamdok").TamdokSourceModule} */
 const source = {
   async getHome(ctx) {
     const cfg = settings(ctx);

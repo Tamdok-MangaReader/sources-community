@@ -24,6 +24,9 @@ sources/
   multi.webtoon/       WEBTOON, ko.naverwebtoon/ for Naver
   ru.mangalib/         Templated source (source.json only, uses templates/libgroup)
   template/            Starter source (not built)
+types/
+  tamdok.d.ts          Types for the source API (Manga, Chapter, ctx, TamdokSourceModule…)
+  globals.d.ts         Globals available in templates (CONFIG, HOOKS)
 templates/
   libgroup/            Shared engine for sites on the same platform
 scripts/
@@ -81,9 +84,53 @@ Manifest `config` flags: `hidesFiltersWhileSearching`, `skipHomeEnrichment` (see
 
 Context helpers: `ctx.request.{get,post,fetch,getBytes}`, `ctx.defaults`, `ctx.cookies` (a promise), `ctx.files.saveImage`. Binary helpers need Tamdok with binary support; set `minAppVersion` in `source.json` accordingly. Full reference in the [API wiki page](https://github.com/Tamdok-MangaReader/sources-community/wiki/API-reference).
 
+## Types and editor support
+
+`types/tamdok.d.ts` describes the whole source API: the data model (`Manga`, `Chapter`, `Page`, filters, home layout), the context passed to every function (`ctx.request`, `ctx.defaults`, `ctx.files`, `ctx.cookies`) and the module shape (`TamdokSourceModule`). Nothing from `types/` ends up in a `.tamdok` package: it only gives autocomplete and type checking while you write the source.
+
+Annotate the `source` object with a JSDoc comment (no build step, no TypeScript needed):
+
+```javascript
+/** @type {import("../../types/tamdok").TamdokSourceModule} */
+const source = {
+  async getSearchMangaList({ query, page }, ctx) {
+    const response = await ctx.request.get(url); // ctx, params and the return value are typed
+    return { entries, hasNextPage };
+  },
+};
+module.exports = { source };
+```
+
+In templates (`templates/<name>/template.js`) use the same comment; `CONFIG` and `HOOKS` are declared in `types/globals.d.ts`.
+
+To check every source at once:
+
+```bash
+npm run typecheck
+```
+
+Notes:
+
+- The check is intentionally lenient (`strict: false`). Fields such as `status`, `contentRating`, `viewer` and `kind` autocomplete their known values but also accept any string, because sources build objects through helpers where literals widen to `string`. The app validates them at runtime.
+- `response.html()` is a [node-html-parser](https://github.com/taoqf/node-html-parser) element (`querySelector`, `querySelectorAll`, `getAttribute`, `.text`), not a browser DOM.
+- `fatal` on `Error` is declared in `types/globals.d.ts`: set `error.fatal = true` to tell the app not to retry.
+- `types/tamdok.d.ts` mirrors `parsers/shared/types.ts` in the Tamdok app repository. When the API changes there, update this file in the same change.
+
 Western comics should return `viewer: "rtl"` on each manga to open in right-to-left mode by default.
 
 Reference implementation: [sources/en.asurascans/index.js](sources/en.asurascans/index.js).
+
+## Checks
+
+```bash
+npm run verify    # check + typecheck
+npm run check     # manifests and scripts (scripts/check.mjs)
+npm run typecheck # types (tsc -p .)
+```
+
+`scripts/check.mjs` validates every source without building it: required `info` fields, unique `info.id`, `contentRating`, URLs, duplicate setting ids, valid `filters.json`, JavaScript syntax of `index.js` (templated sources are expanded first) and `module.exports`. Missing icons and ids without the `.tamdok` suffix are warnings. In a pull request it also warns when a changed source keeps the same `info.version`.
+
+The same checks run on GitHub Actions for every pull request and push (`.github/workflows/check.yaml`) and before every deploy (`build.yaml`).
 
 ## Build
 
@@ -135,4 +182,5 @@ Or import a `.tamdok` file from Settings → Sources.
 1. Fork the repo and add a folder under `sources/`.
 2. Use a unique `info.id` in `source.json` (for example `en.example.tamdok`).
 3. Bump `info.version` when you change parsing logic.
-4. Open a pull request with a short description of the site and what you tested.
+4. Annotate your `source` with `TamdokSourceModule` (see [Types and editor support](#types-and-editor-support)) and run `npm run verify`.
+5. Open a pull request with a short description of the site and what you tested.

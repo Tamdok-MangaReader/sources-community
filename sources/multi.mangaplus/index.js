@@ -395,6 +395,7 @@ async function decryptPage(ctx, page, viewToken) {
 // Source
 // ---------------------------------------------------------------------------
 
+/** @type {import("../../types/tamdok").TamdokSourceModule} */
 const source = {
   async getListings() {
     return [
@@ -425,7 +426,7 @@ const source = {
         `${WEB_API}/manga_viewer_v3?chapter_id=${text.slice(11)}&split=no&img_quality=low&clang=eng`,
       );
       if (!result.viewer?.titleId) throw new Error("Chapter expired");
-      const manga = await source.getMangaUpdate({ key: String(result.viewer.titleId) }, true, false, ctx).catch(() => null);
+      const manga = await source.getMangaUpdate(/** @type {import("../../types/tamdok").Manga} */ ({ key: String(result.viewer.titleId) }), true, false, ctx).catch(() => null);
       return { entries: manga ? [manga] : [], hasNextPage: false };
     }
 

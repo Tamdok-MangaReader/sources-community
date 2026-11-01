@@ -3,10 +3,16 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "node scripts/build.mjs"
+    "check": "node scripts/check.mjs",
+    "typecheck": "tsc -p .",
+    "build": "node scripts/build.mjs",
+    "verify": "npm run check && npm run typecheck"
   },
   "dependencies": {
     "fflate": "^0.8.3",
     "node-html-parser": "^9.0.5"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.0"
   }
 }

@@ -4,13 +4,13 @@ on:
   push:
     branches: [main]
     paths:
-      - 'sources/**'
-      - 'templates/**'
-      - 'scripts/**'
-      - 'static/**'
-      - '.github/workflows/build.yaml'
+      - "sources/**"
+      - "templates/**"
+      - "scripts/**"
+      - "types/**"
+      - "static/**"
+      - ".github/workflows/build.yaml"
 
-# Required: default GITHUB_TOKEN is read-only without this block.
 permissions:
   contents: write
   pages: write
@@ -26,6 +26,8 @@ jobs:
           node-version: 20
 
       - run: npm install
+      - run: npm run check
+      - run: npm run typecheck
       - run: npm run build
 
       - name: Deploy to GitHub Pages

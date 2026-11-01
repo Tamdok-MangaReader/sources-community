@@ -316,6 +316,7 @@ async function loadChapters(ctx, key) {
   return chapters;
 }
 
+/** @type {import("../../types/tamdok").TamdokSourceModule} */
 const source = {
   async getListings(ctx) {
     const listings = [

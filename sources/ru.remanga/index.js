@@ -338,6 +338,7 @@ function scroller(title, id, entries, kind = "scroller") {
   return { kind, title, entries, ...(id ? { listing: { id, name: title } } : {}) };
 }
 
+/** @type {import("../../types/tamdok").TamdokSourceModule} */
 const source = {
   async getHome(ctx) {
     const ids = ["popular", "latest", "new-titles", "top-rated"];

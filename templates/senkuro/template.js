@@ -507,6 +507,7 @@ function parseHomeChapters(html, baseUrl) {
     .filter(Boolean);
 }
 
+/** @type {import("../../types/tamdok").TamdokSourceModule} */
 const source = {
   async getHome(ctx) {
     const sections = [
@@ -570,6 +571,10 @@ const source = {
     return { components };
   },
 
+  /**
+   * @param {Partial<import("../../types/tamdok").SourceListParams>} params
+   * @param {import("../../types/tamdok").TamdokSourceContext} ctx
+   */
   async getSearchMangaList({ query = "", page = 1, filters = [] } = {}, ctx) {
     const selected = activeFilters(filters);
     const text = String(query ?? "").trim();
@@ -603,6 +608,7 @@ const source = {
         })
       : Promise.resolve({});
     const chaptersTask = needsChapters ? fetchChapters(ctx, remote) : Promise.resolve(null);
+    /** @type {[{ description?: any, rating?: any, viewer?: any }, any]} */
     const [extra, chapters] = await Promise.all([htmlTask, chaptersTask]);
 
     if (needsDetails) {

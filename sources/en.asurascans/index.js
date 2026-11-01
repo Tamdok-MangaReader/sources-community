@@ -7,6 +7,11 @@ function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+/**
+ * @param {import("../../types/tamdok").TamdokSourceContext} ctx
+ * @param {string} url
+ * @param {{ allowStatuses?: number[], headers?: Record<string, string> }} [options]
+ */
 async function fetchResponse(ctx, url, { allowStatuses = [], headers } = {}) {
   let lastError;
   for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt += 1) {
@@ -173,6 +178,7 @@ function buildBrowseUrl(page, query, filters) {
   }
   return url.toString();
 }
+/** @type {import("../../types/tamdok").TamdokSourceModule} */
 const source = {
   async getHome(ctx) {
     let response;

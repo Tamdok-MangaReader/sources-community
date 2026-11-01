@@ -185,6 +185,7 @@ function infoValues(root, label, selector = "a") {
   return items.flatMap((li) => Array.from(li.querySelectorAll(selector)).map(text).filter(Boolean));
 }
 
+/** @type {import("../../types/tamdok").TamdokSourceModule} */
 const source = {
   async getHome(ctx) {
     const html = await getHtml(ctx, BASE_URL);

@@ -42,7 +42,7 @@
 - [ ] `contentRating` matches site content
 - [ ] Icon included when possible (128×128 PNG)
 - [ ] No personal tokens or credentials in code
-- [ ] `node scripts/build.mjs` passes locally
+- [ ] `npm run verify` and `node scripts/build.mjs` pass locally
 
 ## Related issues
 

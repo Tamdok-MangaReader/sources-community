@@ -80,6 +80,7 @@ function parseGrid(html) {
   return { entries, hasNextPage: html.querySelector("nav a[rel=next]") != null };
 }
 
+/** @type {import("../../types/tamdok").TamdokSourceModule} */
 const source = {
   async getListings() {
     return [{ id: "latest", name: "Latest Releases", kind: "grid" }];

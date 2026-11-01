@@ -198,6 +198,7 @@ function chapterLanguages(ctx) {
   return language === "all" ? ALL_LANGUAGES : [language];
 }
 
+/** @type {import("../../types/tamdok").TamdokSourceModule} */
 const source = {
   async getListings() {
     return [
