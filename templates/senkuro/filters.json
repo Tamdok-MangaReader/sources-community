@@ -29,7 +29,8 @@
       "hiatus",
       "completed",
       "cancelled"
-    ]
+    ],
+    "canExclude": true
   },
   {
     "type": "multi-select",
@@ -44,6 +45,7 @@
       "safe",
       "suggestive",
       "nsfw"
-    ]
+    ],
+    "canExclude": true
   }
 ]

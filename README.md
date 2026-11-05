@@ -4,12 +4,45 @@ JavaScript sources for [Tamdok](https://github.com/Tamdok-MangaReader/Tamdok). S
 
 Tamdok also supports Aidoku `.aix` (Rust/WASM) sources from the Aidoku registry.
 
+## Add sources in Tamdok
+
+### Website
+
+[https://tamdok-mangareader.github.io/sources-community](https://tamdok-mangareader.github.io/sources-community/)
+
+### Manual
+
+Tap the button on your iPhone to open Tamdok. The app opens **Settings → Sources** and asks you to confirm adding this registry.
+
+GitHub does not allow `tamdok://` links in README markdown, so the button opens an HTTPS redirect page that launches the app.
+
+Registry URL:
+
+```
+https://tamdok-mangareader.github.io/sources-community/index.min.json
+```
+
+Deep link (same action):
+
+```
+tamdok://settings/sources?registry=https%3A%2F%2Ftamdok-mangareader.github.io%2Fsources-community%2Findex.min.json
+```
+
+<p align="center">
+  <a href="https://tamdok-mangareader.github.io/sources-community/open.html">
+    <img src="https://img.shields.io/badge/Open%20in%20Tamdok-Add%20registry-0A84FF?style=for-the-badge" alt="Open in Tamdok" />
+  </a>
+</p>
+
+Or import a `.tamdok` file from Settings → Sources.
+
 ## Quick start
 
 1. Copy `sources/template/` to `sources/<your-source-id>/`.
 2. Edit `source.json` and `index.js`.
-3. Run `npm install` and `node scripts/build.mjs`.
-4. Import the built `.tamdok` from `public/sources/` or publish to GitHub Pages.
+3. Run `npm install`, then `npm run verify` (manifest, syntax and type checks).
+4. Build with `node scripts/build.mjs`.
+5. Import the built `.tamdok` from `public/sources/` or publish to GitHub Pages.
 
 See [docs](https://github.com/Tamdok-MangaReader/sources-community/wiki) for full documentation.
 
@@ -40,14 +73,6 @@ public/
   sources/             Built packages
   icons/               Icons for the registry
 ```
-
-## Templates
-
-Sites on a common engine share code from `templates/<name>/`. A templated source is just a `source.json` with `"template"` and `"config"`; the build inlines the template into a normal package. See [Templates](https://github.com/Tamdok-MangaReader/sources-community/wiki/Templates). Bump the version of every dependent source when a template changes.
-
-## Documentation
-
-See the [wiki](https://github.com/Tamdok-MangaReader/sources-community/wiki)
 
 ## Package format (`.tamdok`)
 
@@ -145,37 +170,19 @@ From the Tamdok app repo you can sync built packages:
 pnpm run sync:sources
 ```
 
-## Add sources in Tamdok
+## Templates
 
-### Website
+Sites on a common engine share code from `templates/<name>/`. A templated source is just a `source.json` with `"template"` and `"config"`; the build inlines the template into a normal package. See [Templates](https://github.com/Tamdok-MangaReader/sources-community/wiki/Templates). Bump the version of every dependent source when a template changes.
 
-[https://tamdok-mangareader.github.io/sources-community](https://tamdok-mangareader.github.io/sources-community/)
+## Documentation
 
-### Manual
+Full guides are in the [wiki](https://github.com/Tamdok-MangaReader/sources-community/wiki):
 
-Tap the button on your iPhone to open Tamdok. The app opens **Settings → Sources** and asks you to confirm adding this registry.
-
-GitHub does not allow `tamdok://` links in README markdown, so the button opens an HTTPS redirect page that launches the app.
-
-Registry URL:
-
-```
-https://tamdok-mangareader.github.io/sources-community/index.min.json
-```
-
-Deep link (same action):
-
-```
-tamdok://settings/sources?registry=https%3A%2F%2Ftamdok-mangareader.github.io%2Fsources-community%2Findex.min.json
-```
-
-<p align="center">
-  <a href="https://tamdok-mangareader.github.io/sources-community/open.html">
-    <img src="https://img.shields.io/badge/Open%20in%20Tamdok-Add%20registry-0A84FF?style=for-the-badge" alt="Open in Tamdok" />
-  </a>
-</p>
-
-Or import a `.tamdok` file from Settings → Sources.
+- [Getting started](https://github.com/Tamdok-MangaReader/sources-community/wiki/Getting-started): first source, step by step
+- [API reference](https://github.com/Tamdok-MangaReader/sources-community/wiki/API-reference): methods, `ctx`, data types
+- [Types and checks](https://github.com/Tamdok-MangaReader/sources-community/wiki/Types-and-checks): editor types, `npm run verify`, CI
+- [Filters and settings](https://github.com/Tamdok-MangaReader/sources-community/wiki/Filters-and-settings), [Home layout](https://github.com/Tamdok-MangaReader/sources-community/wiki/Home-layout), [Templates](https://github.com/Tamdok-MangaReader/sources-community/wiki/Templates)
+- [Publishing](https://github.com/Tamdok-MangaReader/sources-community/wiki/Publishing): registry, versioning, pull requests
 
 ## Contributing
 

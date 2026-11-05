@@ -91,6 +91,7 @@ export type FilterValue =
       type: "multiSelect";
       id: string;
       included: string[];
+      /** Only filled when the definition has `canExclude`. */
       excluded?: string[];
       matchAll?: boolean;
     }
@@ -192,6 +193,7 @@ export type FilterDefinition =
       options: { id: string; label: string }[];
       usesTagStyle?: boolean;
       hideFromHeader?: boolean;
+      /** Taps cycle include -> exclude (red) -> clear; the source must map `FilterValue.excluded`. */
       canExclude?: boolean;
     }
   | {
