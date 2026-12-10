@@ -56,7 +56,8 @@ function base64Decode(text) {
 function base64UrlEncode(bytes) {
   let out = "";
   for (let i = 0; i < bytes.length; i += 3) {
-    const chunk = (bytes[i] << 16) | ((bytes[i + 1] ?? 0) << 8) | (bytes[i + 2] ?? 0);
+    const chunk =
+      (bytes[i] << 16) | ((bytes[i + 1] ?? 0) << 8) | (bytes[i + 2] ?? 0);
     out += B64[(chunk >> 18) & 63] + B64[(chunk >> 12) & 63];
     if (i + 1 < bytes.length) out += B64[(chunk >> 6) & 63];
     if (i + 2 < bytes.length) out += B64[chunk & 63];
@@ -70,8 +71,19 @@ function utf8Bytes(text) {
     const code = char.codePointAt(0);
     if (code < 0x80) bytes.push(code);
     else if (code < 0x800) bytes.push(0xc0 | (code >> 6), 0x80 | (code & 63));
-    else if (code < 0x10000) bytes.push(0xe0 | (code >> 12), 0x80 | ((code >> 6) & 63), 0x80 | (code & 63));
-    else bytes.push(0xf0 | (code >> 18), 0x80 | ((code >> 12) & 63), 0x80 | ((code >> 6) & 63), 0x80 | (code & 63));
+    else if (code < 0x10000)
+      bytes.push(
+        0xe0 | (code >> 12),
+        0x80 | ((code >> 6) & 63),
+        0x80 | (code & 63),
+      );
+    else
+      bytes.push(
+        0xf0 | (code >> 18),
+        0x80 | ((code >> 12) & 63),
+        0x80 | ((code >> 6) & 63),
+        0x80 | (code & 63),
+      );
   }
   return bytes;
 }
@@ -107,7 +119,9 @@ function sign(canonicalPath) {
 // The signature covers a canonical form (sorted by key, "[]" turned into "[0]", "[1]"...),
 // while the sent URL keeps the original keys, percent-encoded.
 function buildApiUrl(path, params) {
-  const sorted = [...params].sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
+  const sorted = [...params].sort((a, b) =>
+    a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0,
+  );
 
   let canonical = path;
   if (sorted.length > 0) {
@@ -128,7 +142,9 @@ function buildApiUrl(path, params) {
       .join("&");
   }
 
-  const query = sorted.map(([key, value]) => `${encodeURIComponent(key)}=${encodeURIComponent(value)}`);
+  const query = sorted.map(
+    ([key, value]) => `${encodeURIComponent(key)}=${encodeURIComponent(value)}`,
+  );
   query.push(`vrf=${sign(canonical)}`);
   return `${BASE_URL}/api${path}?${query.join("&")}`;
 }
@@ -137,7 +153,8 @@ async function api(ctx, path, params = [], referer = `${BASE_URL}/`) {
   const response = await ctx.request.get(buildApiUrl(path, params), {
     headers: { Accept: "application/json", Referer: referer },
   });
-  if (response.status >= 400) throw new Error(`MangaFire: HTTP ${response.status}`);
+  if (response.status >= 400)
+    throw new Error(`MangaFire: HTTP ${response.status}`);
   return response.json();
 }
 
@@ -145,9 +162,14 @@ async function api(ctx, path, params = [], referer = `${BASE_URL}/`) {
 // Mapping
 // ---------------------------------------------------------------------------
 
-const posterUrl = (poster) => poster?.large || poster?.medium || poster?.small || undefined;
+const posterUrl = (poster) =>
+  poster?.large || poster?.medium || poster?.small || undefined;
 
-const toManga = (item) => ({ key: item.hid, title: item.title, cover: posterUrl(item.poster) });
+const toManga = (item) => ({
+  key: item.hid,
+  title: item.title,
+  cover: posterUrl(item.poster),
+});
 
 const titles = (entities) => (entities ?? []).map((entity) => entity.title);
 
@@ -165,15 +187,28 @@ function htmlToText(html) {
     .trim();
 }
 
-const STATUS = { releasing: "ongoing", finished: "completed", on_hiatus: "hiatus", discontinued: "cancelled" };
+const STATUS = {
+  releasing: "ongoing",
+  finished: "completed",
+  on_hiatus: "hiatus",
+  discontinued: "cancelled",
+};
 
 // The author/artist search fields need numeric tag ids, so resolve the typed name first.
 async function findTagId(ctx, keyword, tagType) {
-  const response = await api(ctx, "/tags", [["keyword", keyword]], `${BASE_URL}/browse`);
+  const response = await api(
+    ctx,
+    "/tags",
+    [["keyword", keyword]],
+    `${BASE_URL}/browse`,
+  );
   const tags = response.data ?? [];
   const match =
-    tags.find((tag) => tag.type === tagType && String(tag.name).toLowerCase() === keyword.toLowerCase()) ??
-    tags.find((tag) => tag.type === tagType);
+    tags.find(
+      (tag) =>
+        tag.type === tagType &&
+        String(tag.name).toLowerCase() === keyword.toLowerCase(),
+    ) ?? tags.find((tag) => tag.type === tagType);
   return match ? String(match.id) : null;
 }
 
@@ -198,6 +233,13 @@ function chapterLanguages(ctx) {
   return language === "all" ? ALL_LANGUAGES : [language];
 }
 
+function chaptersType(ctx) {
+  const type = String(
+    ctx.defaults.get("chaptersType", "official") || "official",
+  );
+  return type;
+}
+
 /** @type {import("../../types/tamdok").TamdokSourceModule} */
 const source = {
   async getListings() {
@@ -210,11 +252,19 @@ const source = {
   async getMangaList(listing, page, ctx) {
     if (listing?.id === "trending") {
       if (page > 1) return { entries: [], hasNextPage: false };
-      const data = await api(ctx, "/top-titles", [["type", "trending"], ["days", "1"], ["limit", "50"]]);
+      const data = await api(ctx, "/top-titles", [
+        ["type", "trending"],
+        ["days", "1"],
+        ["limit", "50"],
+      ]);
       return { entries: (data.items ?? []).map(toManga), hasNextPage: false };
     }
     return source.getSearchMangaList(
-      { query: "", page, filters: [{ type: "sort", id: "sort", index: 1, ascending: false }] },
+      {
+        query: "",
+        page,
+        filters: [{ type: "sort", id: "sort", index: 1, ascending: false }],
+      },
       ctx,
     );
   },
@@ -228,7 +278,11 @@ const source = {
           if (!filter.value) break;
           if (filter.id === "author" || filter.id === "artist") {
             const tag = await findTagId(ctx, filter.value, filter.id);
-            if (tag) params.push([filter.id === "author" ? "authors[]" : "artists[]", tag]);
+            if (tag)
+              params.push([
+                filter.id === "author" ? "authors[]" : "artists[]",
+                tag,
+              ]);
           } else if (filter.id === "minchap") {
             params.push(["min_chap", filter.value]);
           }
@@ -241,10 +295,13 @@ const source = {
         }
         case "multiSelect": {
           if (filter.id === "genres") {
-            for (const option of filter.included ?? []) params.push(["genres_in[]", option]);
-            for (const option of filter.excluded ?? []) params.push(["genres_ex[]", option]);
+            for (const option of filter.included ?? [])
+              params.push(["genres_in[]", option]);
+            for (const option of filter.excluded ?? [])
+              params.push(["genres_ex[]", option]);
           } else {
-            for (const option of filter.included ?? []) params.push([filter.id, option]);
+            for (const option of filter.included ?? [])
+              params.push([filter.id, option]);
           }
           break;
         }
@@ -265,7 +322,10 @@ const source = {
     params.push(["limit", "50"]);
 
     const data = await api(ctx, "/titles", params);
-    return { entries: (data.items ?? []).map(toManga), hasNextPage: Boolean(data.meta?.hasNext) };
+    return {
+      entries: (data.items ?? []).map(toManga),
+      hasNextPage: Boolean(data.meta?.hasNext),
+    };
   },
 
   async getMangaUpdate(manga, needsDetails, needsChapters, ctx) {
@@ -281,21 +341,27 @@ const source = {
       result.url = `${BASE_URL}/title/${manga.key}`;
       result.tags = [...titles(details.genres), ...titles(details.themes)];
       result.status = STATUS[details.status] ?? "unknown";
-      result.contentRating = result.tags.some((tag) => ["Adult", "Mature", "Smut"].includes(tag))
+      result.contentRating = result.tags.some((tag) =>
+        ["Adult", "Mature", "Smut"].includes(tag),
+      )
         ? "nsfw"
         : result.tags.includes("Ecchi")
           ? "suggestive"
           : "safe";
-      result.viewer = ["manhua", "manhwa"].includes(details.type) ? "webtoon" : "rtl";
+      result.viewer = ["manhua", "manhwa"].includes(details.type)
+        ? "webtoon"
+        : "rtl";
     }
 
     if (needsChapters) {
       const languages = chapterLanguages(ctx);
+      const type = chaptersType(ctx);
       const chapters = [];
       for (const language of languages) {
         for (let page = 1; ; page += 1) {
           const data = await api(ctx, `/titles/${manga.key}/chapters`, [
             ["language", language],
+            ["type", type],
             ["sort", "number"],
             ["order", "desc"],
             ["page", String(page)],
@@ -307,7 +373,8 @@ const source = {
               title: chapter.name || undefined,
               chapterNumber: chapter.number,
               dateUploaded: chapter.createdAt,
-              scanlators: chapter.type === "official" ? ["Official"] : undefined,
+              scanlators:
+                chapter.type === "official" ? ["Official"] : undefined,
               url: `${BASE_URL}/title/${manga.key}/chapter/${chapter.id}`,
               language,
             });
@@ -317,7 +384,10 @@ const source = {
       }
       // Interleave languages by chapter number (stable, so equal numbers keep language order).
       if (languages.length > 1) {
-        chapters.sort((a, b) => Math.trunc(b.chapterNumber ?? 0) - Math.trunc(a.chapterNumber ?? 0));
+        chapters.sort(
+          (a, b) =>
+            Math.trunc(b.chapterNumber ?? 0) - Math.trunc(a.chapterNumber ?? 0),
+        );
       }
       result.chapters = chapters;
     }
@@ -328,7 +398,10 @@ const source = {
   async getPageList(manga, chapter, ctx) {
     const data = await api(ctx, `/chapters/${chapter.key}`);
     // The image CDN rejects requests without the site Referer (HTTP 403).
-    return (data.data?.pages ?? []).map((page) => ({ url: page.url, headers: { Referer: `${BASE_URL}/` } }));
+    return (data.data?.pages ?? []).map((page) => ({
+      url: page.url,
+      headers: { Referer: `${BASE_URL}/` },
+    }));
   },
 
   async getHome(ctx) {
@@ -344,8 +417,17 @@ const source = {
         }
       }
     };
-    const trending = await load("/top-titles", [["type", "trending"], ["days", "1"], ["limit", "30"]]);
-    const latest = await load("/titles", [["order[chapter_updated_at]", "desc"], ["hot", "1"], ["page", "1"], ["limit", "30"]]);
+    const trending = await load("/top-titles", [
+      ["type", "trending"],
+      ["days", "1"],
+      ["limit", "30"],
+    ]);
+    const latest = await load("/titles", [
+      ["order[chapter_updated_at]", "desc"],
+      ["hot", "1"],
+      ["page", "1"],
+      ["limit", "30"],
+    ]);
     if (trending.error && latest.error) throw trending.error;
     return {
       components: [
@@ -366,7 +448,10 @@ const source = {
             chapter: {
               key: String(item.latestChapter ?? ""),
               chapterNumber: item.latestChapter,
-              title: item.latestChapter != null ? `Chapter ${item.latestChapter}` : undefined,
+              title:
+                item.latestChapter != null
+                  ? `Chapter ${item.latestChapter}`
+                  : undefined,
             },
           })),
           listing: { id: "latest", name: "Latest updates" },
