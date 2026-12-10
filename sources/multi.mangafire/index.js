@@ -357,7 +357,7 @@ const source = {
       result.tags = [...titles(details.genres), ...titles(details.themes)];
       result.status = STATUS[details.status] ?? "unknown";
       result.contentRating = mapRating(details.contentRating);
-      result.rating = details.rating;
+      result.rating = String(details.rating);
       result.viewer = ["manhua", "manhwa"].includes(details.type)
         ? "webtoon"
         : "rtl";
