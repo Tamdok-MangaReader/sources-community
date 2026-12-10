@@ -16,19 +16,29 @@ async function fetchResponse(ctx, url, { allowStatuses = [], headers } = {}) {
   let lastError;
   for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt += 1) {
     try {
-      const response = await ctx.request.get(url, headers ? { headers } : undefined);
+      const response = await ctx.request.get(
+        url,
+        headers ? { headers } : undefined,
+      );
       if (response.status === 429 || response.status >= 500) {
         throw new Error(`HTTP ${response.status}`);
       }
       if (response.status >= 400 && !allowStatuses.includes(response.status)) {
-        const error = new Error(`Asura Scans: HTTP ${response.status} for ${url}`);
+        const error = new Error(
+          `Asura Scans: HTTP ${response.status} for ${url}`,
+        );
         error.fatal = true;
         throw error;
       }
       return response;
     } catch (error) {
       lastError = error;
-      if (error.fatal || error.name === "AbortError" || attempt === MAX_ATTEMPTS) break;
+      if (
+        error.fatal ||
+        error.name === "AbortError" ||
+        attempt === MAX_ATTEMPTS
+      )
+        break;
       await sleep(500 * attempt);
     }
   }
@@ -54,7 +64,8 @@ function getMangaKey(url, keepSuffix = false) {
   if (dash === -1) return segment;
   const suffix = segment.slice(dash + 1);
   const looksLikeHash =
-    /^[0-9a-f]{6,}$/i.test(suffix) || (suffix.length >= 6 && /\d/.test(suffix) && /^[0-9a-z]+$/i.test(suffix));
+    /^[0-9a-f]{6,}$/i.test(suffix) ||
+    (suffix.length >= 6 && /\d/.test(suffix) && /^[0-9a-z]+$/i.test(suffix));
   if (!looksLikeHash) return segment;
   return segment.slice(0, dash);
 }
@@ -227,6 +238,7 @@ const source = {
       if (entries.length > 0) {
         components.push({
           title,
+          subtitle: "Trending Now",
           kind: "scroller",
           entries,
         });
@@ -278,6 +290,7 @@ const source = {
         components.push({
           title,
           kind: "mangaChapterList",
+          subtitle: "Fresh Updates",
           entries: [],
           chapterEntries,
         });
@@ -305,7 +318,10 @@ const source = {
     return { components };
   },
   async getSearchMangaList({ query, page, filters }, ctx) {
-    const response = await fetchResponse(ctx, buildBrowseUrl(page, query, filters));
+    const response = await fetchResponse(
+      ctx,
+      buildBrowseUrl(page, query, filters),
+    );
     const html = response.html();
     const cards = html.querySelectorAll("#series-grid > .series-card");
     const entries = cards
@@ -423,7 +439,9 @@ const source = {
       }
       updated.status = parseStatus(statusText);
       const tagNames = updated.tags ?? [];
-      updated.contentRating = tagNames.some((tag) => /^(adult|mature|hentai)$/i.test(tag))
+      updated.contentRating = tagNames.some((tag) =>
+        /^(adult|mature|hentai)$/i.test(tag),
+      )
         ? "nsfw"
         : tagNames.some((tag) => /^ecchi$/i.test(tag))
           ? "suggestive"
@@ -479,7 +497,10 @@ const source = {
               .filter(Boolean);
           }
         } catch (error) {
-          console.log("[Asura Scans] chapter props", error?.message ?? String(error));
+          console.log(
+            "[Asura Scans] chapter props",
+            error?.message ?? String(error),
+          );
         }
       }
       if (!updated.chapters?.length) {
@@ -545,7 +566,8 @@ const source = {
         console.log("[Asura Scans] page html", error?.message ?? String(error));
       }
     }
-    if (!html || !response) throw new Error("Asura Scans: chapter pages are unavailable");
+    if (!html || !response)
+      throw new Error("Asura Scans: chapter pages are unavailable");
     const island = html.querySelector(
       'astro-island[component-url*="ChapterReader"], astro-island[opts*="ChapterReader"]',
     );
@@ -555,7 +577,10 @@ const source = {
         const mapped = pagesFromItems(JSON.parse(propsRaw)?.pages);
         if (mapped.length > 0) return mapped;
       } catch (error) {
-        console.log("[Asura Scans] reader props", error?.message ?? String(error));
+        console.log(
+          "[Asura Scans] reader props",
+          error?.message ?? String(error),
+        );
       }
     }
     const fallbackPages = html
@@ -570,7 +595,8 @@ const source = {
         return isHttpUrl(url) ? { url } : null;
       })
       .filter(Boolean);
-    if (fallbackPages.length === 0) throw new Error("Asura Scans: no pages found");
+    if (fallbackPages.length === 0)
+      throw new Error("Asura Scans: no pages found");
     return fallbackPages;
   },
 };

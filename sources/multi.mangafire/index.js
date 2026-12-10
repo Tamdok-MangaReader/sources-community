@@ -194,6 +194,20 @@ const STATUS = {
   discontinued: "cancelled",
 };
 
+function mapRating(rating) {
+  switch (rating) {
+    case "safe":
+      return "safe";
+    case "suggestive":
+      return "suggestive";
+    case "erotica":
+    case "pornographic":
+      return "nsfw";
+    default:
+      return undefined;
+  }
+}
+
 // The author/artist search fields need numeric tag ids, so resolve the typed name first.
 async function findTagId(ctx, keyword, tagType) {
   const response = await api(
@@ -334,6 +348,7 @@ const source = {
     if (needsDetails) {
       const { data: details } = await api(ctx, `/titles/${manga.key}`);
       result.title = details.title;
+      result.altTitles = details.altTitles;
       result.cover = posterUrl(details.poster);
       result.authors = titles(details.authors);
       result.artists = titles(details.artists);
@@ -341,13 +356,8 @@ const source = {
       result.url = `${BASE_URL}/title/${manga.key}`;
       result.tags = [...titles(details.genres), ...titles(details.themes)];
       result.status = STATUS[details.status] ?? "unknown";
-      result.contentRating = result.tags.some((tag) =>
-        ["Adult", "Mature", "Smut"].includes(tag),
-      )
-        ? "nsfw"
-        : result.tags.includes("Ecchi")
-          ? "suggestive"
-          : "safe";
+      result.contentRating = mapRating(details.contentRating);
+      result.rating = details.rating;
       result.viewer = ["manhua", "manhwa"].includes(details.type)
         ? "webtoon"
         : "rtl";
